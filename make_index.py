@@ -36,9 +36,10 @@ USE = {
  30: "Product slide: Focus (After).",
  31: "Three ways to get the data, cards with illustrations.",
  32: "Integrations: big number and partner logo grid.",
- 33: "Library: the icon set. Not for customer decks.",
- 34: "Library: the illustrations. Not for customer decks.",
- 35: "Library: colours, type scale and components. Not for customer decks.",
+ **{num: use for num, _, _, use in __import__("finance_slides").SLIDES},
+ 41: "Library: the icon set. Not for customer decks.",
+ 42: "Library: the illustrations. Not for customer decks.",
+ 43: "Library: colours, type scale and components. Not for customer decks.",
 }
 
 def main():
@@ -58,7 +59,12 @@ def main():
                 texts.append(f"- `{sp.name}` ({len(t.replace('⏎', ' '))} chars): “{t.replace('⏎', ' / ')}”")
             elif sp.shape_type == 13:
                 images.append(f"`{sp.name}`")
-        out += texts
+        tables = [f"- Table `{sp.name}`: {len(sp.table.rows)} rows × {len(sp.table.columns)} columns, header {[c.text for c in sp.table.rows[0].cells]}. Fill with `table`." for sp in s.shapes if sp.has_table]
+        charts = [f"- Chart `{sp.name}`: categories {list(sp.chart.plots[0].categories)}, series {[x.name for x in sp.chart.plots[0].series]}. Fill with `chart`." for sp in s.shapes if sp.has_chart]
+        chips = [f"`{shape_text(sp)}`" for sp in s.shapes if sp.name == "Chip"]
+        out += texts + tables + charts
+        if chips:
+            out.append(f"- Chips (tone can be set with `tone`): {', '.join(chips)}")
         if images:
             out.append(f"- Images: {', '.join(images)}")
         out.append("")

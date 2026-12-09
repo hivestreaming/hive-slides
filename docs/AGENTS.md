@@ -30,6 +30,7 @@ Follow `SKILL.md`: choose a library slide per title, write the JSON spec, run `p
 
 - Only library slides, colours, fonts, icons and illustrations. No new layouts, no emoji, no clip art.
 - One message per slide, and the title says it. Keep each new text close to the length of the text it replaces.
+- Keep every table and chart from the user's material as a real table or chart (finance slides 33–40 in `SKILL.md`). Never reduce a table to one big number.
 - Never invent numbers, customer names or quotes. Where something is missing, leave a clear placeholder such as `[number]`. Put sources in the speaker notes.
 - Use customer names, logos and quotes with other customers only when the user confirms it is allowed.
 - Keep Reliability, Quality and Latency separate. Do not mention roadmap dates.

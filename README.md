@@ -1,6 +1,6 @@
 # Hive slides
 
-On-brand Hive Streaming PowerPoint decks without Figma: a library of 35 finished slides rebuilt from the Hive Master Deck in Figma, plus the tools an AI agent uses to compose and check decks from them.
+On-brand Hive Streaming PowerPoint decks without Figma: a library of 43 finished slides (33–40 are finance slides with real, editable tables and charts) rebuilt from the Hive Master Deck in Figma, plus the tools an AI agent uses to compose and check decks from them.
 
 - **Using it (people):** open `out/Hive Master Deck 2026.potx`, keep the slides you need, change the texts.
 - **Using it (agents):** read [AGENTS.md](AGENTS.md).

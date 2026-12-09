@@ -448,7 +448,121 @@ Keep a new text within about the same length as the old one; qa.py tells you whe
 - `Label` (8 chars): “and more”
 - Images: `Logo grid`
 
-## 33 · Icons
+## 33 · Finance · KPI overview
+**Use for:** Six KPI cards, each with a number and a delta against plan or goal. Swap the tone of a delta chip with `tone`.
+
+- `Section` (7 chars): “Finance”
+- `Title` (48 chars): “Retention and cash are on plan, growth is behind”
+- `Paragraph` (76 chars): “Six numbers that show the state of the business, each measured against plan.”
+- `KPI label` (3 chars): “ARR”
+- `KPI number` (6 chars): “$12.4M”
+- `KPI label` (25 chars): “Net new ARR, year to date”
+- `KPI number` (5 chars): “$1.1M”
+- `KPI label` (21 chars): “Net revenue retention”
+- `KPI number` (4 chars): “101%”
+- `KPI label` (23 chars): “Gross churn, annualised”
+- `KPI number` (4 chars): “7.8%”
+- `KPI label` (31 chars): “Pipeline coverage, next quarter”
+- `KPI number` (4 chars): “2.6x”
+- `KPI label` (12 chars): “Cash at bank”
+- `KPI number` (5 chars): “$8.2M”
+- `Chip` (11 chars): “−5% vs goal”
+- `Chip` (12 chars): “−12% vs plan”
+- `Chip` (13 chars): “+1 pt vs plan”
+- `Chip` (16 chars): “+1.1 pts vs plan”
+- `Chip` (11 chars): “Target 3.0x”
+- `Chip` (11 chars): “+6% vs plan”
+- Chips (tone can be set with `tone`): `−5% vs goal`, `−12% vs plan`, `+1 pt vs plan`, `+1.1 pts vs plan`, `Target 3.0x`, `+6% vs plan`
+
+## 34 · Finance · ARR bridge
+**Use for:** Waterfall from opening to closing value (ARR, revenue, cash). Real chart: fill it with `chart` and a `bridge`.
+
+- `Section` (7 chars): “Finance”
+- `Title` (45 chars): “ARR grew $0.4M as new business outpaced churn”
+- `Paragraph` (81 chars): “Movement in annual recurring revenue from 1 January to 31 December, USD millions.”
+- `Axis note` (41 chars): “Axis starts at $10M to show the movements”
+- Chart `Chart · ARR bridge`: categories ['Opening ARR', 'New logos', 'Expansion', 'Contraction', 'Churn', 'Closing ARR'], series ['Base', 'Increase', 'Decrease', 'Total']. Fill with `chart`.
+
+## 35 · Finance · Budget vs actual
+**Use for:** A real table of up to about 12 rows: P&L, budget vs actual, any line items with columns. Fill it with `table`.
+
+- `Section` (7 chars): “Finance”
+- `Title` (49 chars): “Lower costs protect EBITDA as revenue falls short”
+- `Paragraph` (80 chars): “Profit and loss, year to date, USD thousands. A positive variance is favourable.”
+- Table `Table · Budget vs actual`: 7 rows × 5 columns, header ['', 'Actual', 'Budget', 'Variance', 'Variance %']. Fill with `table`.
+
+## 36 · Finance · ARR vs goal
+**Use for:** Two big numbers and a real column chart of actual against goal per period. Fill it with `chart`.
+
+- `Section` (7 chars): “Finance”
+- `Title` (44 chars): “ARR is tracking at 95% of the full-year goal”
+- `Stat number` (3 chars): “95%”
+- `Stat label` (56 chars): “of the full-year ARR goal of $13.0M, with Q4 as forecast”
+- `Stat number` (5 chars): “$0.6M”
+- `Stat label` (60 chars): “gap to goal, mostly from new logos that slipped to next year”
+- Chart `Chart · ARR vs goal`: categories ['Q1', 'Q2', 'Q3', 'Q4 (forecast)'], series ['Actual ARR', 'Goal']. Fill with `chart`.
+
+## 37 · Finance · Pipeline vs goal
+**Use for:** A real bar chart comparing two values per category (pipeline vs goal, actual vs budget per team). Fill it with `chart`.
+
+- `Section` (7 chars): “Finance”
+- `Title` (54 chars): “Expansion is on target, new business pipeline is short”
+- `Paragraph` (86 chars): “Qualified pipeline by motion against the pipeline goal for next quarter, USD millions.”
+- Chart `Chart · Pipeline vs goal`: categories ['New business', 'Expansion', 'Partner-sourced', 'Renewal uplift'], series ['Pipeline', 'Goal']. Fill with `chart`.
+
+## 38 · Finance · Revenue mix
+**Use for:** A real 100% stacked bar chart of shares over two periods, with three cards below. Fill it with `chart`.
+
+- `Section` (7 chars): “Finance”
+- `Title` (42 chars): “Newer products grew from 12% to 18% of ARR”
+- `Paragraph` (75 chars): “ARR by product line at year end, share of total and change in USD millions.”
+- `Product name` (13 chars): “Core platform”
+- `Product ARR` (5 chars): “$6.8M”
+- `Product name` (9 chars): “Analytics”
+- `Product ARR` (5 chars): “$3.4M”
+- `Product name` (12 chars): “New products”
+- `Product ARR` (5 chars): “$2.2M”
+- `Chip` (19 chars): “−$0.6M vs last year”
+- `Chip` (19 chars): “+$0.2M vs last year”
+- `Chip` (19 chars): “+$0.8M vs last year”
+- Chart `Chart · Revenue mix`: categories ['Last year', 'This year'], series ['Core platform', 'Analytics', 'New products']. Fill with `chart`.
+- Chips (tone can be set with `tone`): `−$0.6M vs last year`, `+$0.2M vs last year`, `+$0.8M vs last year`
+
+## 39 · Finance · Execution blockers
+**Use for:** A real table for risks, blockers or actions with owner and status, and a decision note. Fill it with `table`.
+
+- `Section` (7 chars): “Finance”
+- `Title` (49 chars): “Two blockers put $0.6M of next year's ARR at risk”
+- `Decision text` (72 chars): “Decision needed: approve the standard security pack before reviews start”
+- Table `Table · Blockers`: 4 rows × 5 columns, header ['Blocker', 'ARR at risk', 'Owner', 'Status', 'Next step']. Fill with `table`.
+
+## 40 · Finance · Forecast scenarios
+**Use for:** Three scenario cards (downside, base, upside) with a number and three assumptions each.
+
+- `Section` (7 chars): “Finance”
+- `Title` (43 chars): “The base case lands at $13.1M ARR next year”
+- `Paragraph` (75 chars): “Closing ARR next year under three sets of assumptions, from today's $12.4M.”
+- `Scenario name` (8 chars): “Downside”
+- `Scenario ARR` (6 chars): “$12.5M”
+- `Assumption` (18 chars): “Churn rises to 10%”
+- `Assumption` (31 chars): “Half of new logo pipeline slips”
+- `Assumption` (22 chars): “No partner deals close”
+- `Scenario name` (9 chars): “Base case”
+- `Scenario ARR` (6 chars): “$13.1M”
+- `Assumption` (17 chars): “Churn holds at 8%”
+- `Assumption` (32 chars): “New business at today's win rate”
+- `Assumption` (23 chars): “Two partner deals close”
+- `Scenario name` (6 chars): “Upside”
+- `Scenario ARR` (6 chars): “$13.8M”
+- `Assumption` (17 chars): “Churn falls to 6%”
+- `Assumption` (29 chars): “Win rate improves by 5 points”
+- `Assumption` (24 chars): “Four partner deals close”
+- `Chip` (14 chars): “+1% ARR growth”
+- `Chip` (14 chars): “+6% ARR growth”
+- `Chip` (15 chars): “+11% ARR growth”
+- Chips (tone can be set with `tone`): `+1% ARR growth`, `+6% ARR growth`, `+11% ARR growth`
+
+## 41 · Icons
 **Use for:** Library: the icon set. Not for customer decks.
 
 - `Section` (7 chars): “Library”
@@ -528,7 +642,7 @@ Keep a new text within about the same length as the old one; qa.py tells you whe
 - `Icon name` (11 chars): “list-filter”
 - Images: `Icon · radio`, `Icon · video`, `Icon · circle-play`, `Icon · pause`, `Icon · circle-stop`, `Icon · rotate-ccw`, `Icon · monitor-play`, `Icon · clapperboard`, `Icon · network`, `Icon · git-fork`, `Icon · server`, `Icon · cloud`, `Icon · wifi`, `Icon · share-2`, `Icon · gauge`, `Icon · globe`, `Icon · chart-no-axes-combined`, `Icon · chart-line`, `Icon · chart-no-axes-column-increasing`, `Icon · layout-dashboard`, `Icon · eye`, `Icon · chart-spline`, `Icon · chart-pie`, `Icon · monitor-check`, `Icon · target`, `Icon · workflow`, `Icon · calendar-days`, `Icon · timer`, `Icon · settings`, `Icon · search`, `Icon · bell`, `Icon · triangle-alert`, `Icon · shield`, `Icon · shield-check`, `Icon · lock-keyhole`, `Icon · user-round-check`, `Icon · fingerprint`, `Icon · shield-half`, `Icon · circle-check`, `Icon · file-lock-2`, `Icon · user-round`, `Icon · users-round`, `Icon · users`, `Icon · building-2`, `Icon · headset`, `Icon · message-circle`, `Icon · mail`, `Icon · presentation`, `Icon · webhook`, `Icon · plug`, `Icon · link`, `Icon · puzzle`, `Icon · git-branch`, `Icon · file-text`, `Icon · download`, `Icon · upload`, `Icon · arrow-right`, `Icon · arrow-left`, `Icon · chevron-down`, `Icon · chevron-up`, `Icon · check`, `Icon · x`, `Icon · menu`, `Icon · list-filter`
 
-## 34 · Illustrations
+## 42 · Illustrations
 **Use for:** Library: the illustrations. Not for customer decks.
 
 - `Section` (7 chars): “Library”
@@ -549,7 +663,7 @@ Keep a new text within about the same length as the old one; qa.py tells you whe
 - `Label` (13 chars): “Run the event”
 - Images: `Illustration · FIG 1.0 · Hive stack`, `Illustration · FIG 1 · Message stack`, `Illustration · FIG 2 · Quality ladder`, `Illustration · FIG 3 · Shared delivery`, `Illustration · Plate · Video platforms`, `Illustration · Plate · Hive (glass)`, `Illustration · Plate · Network`, `Illustration · Add your sites`, `Illustration · Shared on site`, `Illustration · Tune per site`, `Illustration · Site and limit`, `Illustration · Hive tests the setup`, `Illustration · Run the event`
 
-## 35 · Components and tokens
+## 43 · Components and tokens
 **Use for:** Library: colours, type scale and components. Not for customer decks.
 
 - `Section` (7 chars): “Library”

@@ -67,6 +67,7 @@ def esc(t):
 class Slide:
     def __init__(self):
         self.shapes, self.images, self.nid = [], [], 10
+        self.chips, self.native = [], []  # finance slides: chips and real tables/charts
 
     def _id(self):
         self.nid += 1
@@ -462,7 +463,13 @@ def build():
         sl = add_slide(prs, layout, build_slide(s), section(s["num"]))
         align_card_titles(sl)
         sl._element.find('p:cSld', NS).set('name', f'{s["num"]:02d} · {s["name"]}')
-    for name, S in (("33 · Icons", icons_slide()), ("34 · Illustrations", illus_slide()), ("35 · Components and tokens", components_slide())):
+    import finance_slides as F
+    for num, name, make, _ in F.SLIDES:
+        S = Slide(); make(S, text1)
+        sl = add_slide(prs, "Light", S, "Finance")
+        F.build_native(sl, S)
+        sl._element.find('p:cSld', NS).set('name', f"{num:02d} · {name}")
+    for name, S in (("41 · Icons", icons_slide()), ("42 · Illustrations", illus_slide()), ("43 · Components and tokens", components_slide())):
         sl = add_slide(prs, "Light", S, "Library")
         sl._element.find('p:cSld', NS).set('name', name)
     embed_fonts(prs)

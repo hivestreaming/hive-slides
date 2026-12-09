@@ -13,14 +13,26 @@ Spec:
  "slides": [
    {"from": 1,  "text": {"<exact current text>": "<new text>"}},
    {"from": 12, "text": {"90%": "94%"}, "delete": ["Customer descriptor"]},
-   {"from": 17, "image": {"Photo · camera crew filming executive": "my-photo.jpg"}}
+   {"from": 17, "image": {"Photo · camera crew filming executive": "my-photo.jpg"}},
+   {"from": 35, "table": {"Table · Budget vs actual": [["", "Actual", "Budget"], ["Revenue", "11,850", "12,300"]]}},
+   {"from": 36, "chart": {"Chart · ARR vs goal": {"categories": ["Q1", "Q2"], "series": {"Actual": [1, 2], "Goal": [2, 2]}}}},
+   {"from": 34, "chart": {"Chart · ARR bridge": {"start": ["Opening ARR", 12.0], "steps": [["New logos", 0.9]], "end": "Closing ARR"}}},
+   {"from": 33, "tone": {"+3% vs plan": "good"}}
  ]}
+Tables and charts on the finance slides (33-40) are real PowerPoint objects: fill them with
+`table` and `chart` instead of turning the numbers into text. See SKILL.md.
 """
 import copy, json, os, shutil, subprocess, sys
 from lxml import etree
 from PIL import Image, ImageFont
 from pptx import Presentation
 from pptx.oxml.ns import qn
+from pptx.chart.data import CategoryChartData
+from pptx.enum.chart import XL_LABEL_POSITION
+from pptx.dml.color import RGBColor
+from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+from pptx.parts.chart import ChartPart
+from pptx.parts.embeddedpackage import EmbeddedXlsxPart
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LIBRARY = os.path.join(HERE, "Hive slide library.pptx")
@@ -144,21 +156,270 @@ def set_image(slide, sp, path, workdir):
     sp._element.find(".//" + qn("a:blip")).set(qn("r:embed"), rid)
     os.remove(tmp)
 
+def copy_chart_part(slide_part, src):
+    """A chart part of its own (with its own workbook) for a cloned slide, so filling one chart never changes another."""
+    pkg = slide_part.package
+    part = ChartPart.load(pkg.next_partname(ChartPart.partname_template), src.content_type, pkg, src.blob)
+    for r in src.rels.values():
+        if r.reltype == RT.PACKAGE:
+            xl = EmbeddedXlsxPart.new(r.target_part.blob, pkg)
+            ext = part._element.find(qn("c:externalData"))
+            if ext is not None:
+                ext.set(qn("r:id"), part.relate_to(xl, RT.PACKAGE))
+    return part
+
 def clone_slide(prs, src):
     new = prs.slides.add_slide(src.slide_layout)
     for ph in list(new.placeholders):
         ph._element.getparent().remove(ph._element)
-    rid_map = {rel.rId: new.part.relate_to(rel.target_part, rel.reltype)
-               for rel in src.part.rels.values() if "image" in rel.reltype}
+    rid_map = {}
+    for rel in src.part.rels.values():
+        if "image" in rel.reltype:
+            rid_map[rel.rId] = new.part.relate_to(rel.target_part, rel.reltype)
+        elif rel.reltype == RT.CHART:
+            rid_map[rel.rId] = new.part.relate_to(copy_chart_part(new.part, rel.target_part), RT.CHART)
     for el in src.shapes._spTree.iterchildren():
         if el.tag in (qn("p:nvGrpSpPr"), qn("p:grpSpPr")):
             continue
         c = copy.deepcopy(el)
-        for blip in c.iter(qn("a:blip")):
-            if blip.get(qn("r:embed")) in rid_map:
-                blip.set(qn("r:embed"), rid_map[blip.get(qn("r:embed"))])
+        for node in c.iter():
+            for att in (qn("r:embed"), qn("r:id")):
+                if node.get(att) in rid_map:
+                    node.set(att, rid_map[node.get(att)])
         new.shapes._spTree.append(c)
     return new
+
+# ---------- tables, charts and tones (finance slides 33-40) ----------
+TEAL, TEAL4, GREY, GREY4, BAR, WARM, WARM_T, BG = "1A6872", "2CA0AB", "6D6C6B", "A9A8A7", "D8D7D5", "F19945", "B64C1A", "F5F3F1"
+PALETTE = [TEAL, BAR, GREY4, TEAL4, GREY, "262524"]
+TONES = {"good": ("1A6872", 10, TEAL), "bad": ("F19945", 16, WARM_T), "neutral": ("F5F3F1", None, GREY)}
+
+def _set_run_colour(rpr, colour):
+    for f in rpr.findall(qn("a:solidFill")):
+        rpr.remove(f)
+    fill = etree.SubElement(rpr, qn("a:solidFill")); etree.SubElement(fill, qn("a:srgbClr")).set("val", colour)
+    # solidFill must come before latin/ea/cs
+    for tag in ("a:latin", "a:ea", "a:cs"):
+        el = rpr.find(qn(tag))
+        if el is not None:
+            rpr.remove(el); rpr.append(el)
+
+def set_tone(sp, tone):
+    fill_hex, alpha, text_hex = TONES[tone]
+    sppr = sp._element.spPr
+    for f in sppr.findall(qn("a:solidFill")):
+        clr = f.find(qn("a:srgbClr")); clr.set("val", fill_hex)
+        for a in clr.findall(qn("a:alpha")):
+            clr.remove(a)
+        if alpha:
+            etree.SubElement(clr, qn("a:alpha")).set("val", str(alpha * 1000))
+    for r in sp.text_frame._txBody.iter(qn("a:rPr")):
+        _set_run_colour(r, text_hex)
+
+def _cell_text(tc, text, medium=None, colour=None, fill=None):
+    body = tc.find(qn("a:txBody"))
+    paras = body.findall(qn("a:p"))
+    ppr = paras[0].find(qn("a:pPr"))
+    r0 = body.find(".//" + qn("a:r"))
+    rpr = copy.deepcopy(r0.find(qn("a:rPr"))) if r0 is not None else etree.Element(qn("a:rPr"))
+    for p in paras:
+        body.remove(p)
+    p = etree.SubElement(body, qn("a:p"))
+    if ppr is not None:
+        p.append(copy.deepcopy(ppr))
+    if colour:
+        _set_run_colour(rpr, colour)
+    if medium is not None:
+        face = "+mj-lt" if medium else "+mn-lt"
+        for tag in ("a:latin", "a:ea", "a:cs"):
+            el = rpr.find(qn(tag))
+            if el is not None:
+                el.set("typeface", face)
+    r = etree.SubElement(p, qn("a:r")); r.append(rpr)
+    etree.SubElement(r, qn("a:t")).text = text
+    if fill is not None:
+        tcpr = tc.find(qn("a:tcPr"))
+        for f in tcpr.findall(qn("a:solidFill")) + tcpr.findall(qn("a:noFill")):
+            tcpr.remove(f)
+        if fill:
+            sf = etree.SubElement(tcpr, qn("a:solidFill")); etree.SubElement(sf, qn("a:srgbClr")).set("val", fill)
+        else:
+            etree.SubElement(tcpr, qn("a:noFill"))
+
+def _bottom_line(tr, on):
+    for tc in tr.findall(qn("a:tc")):
+        tcpr = tc.find(qn("a:tcPr"))
+        lnb = tcpr.find(qn("a:lnB"))
+        if lnb is None:
+            continue
+        for c in list(lnb):
+            lnb.remove(c)
+        if on:
+            lnb.set("w", str(int(1.5 * PX)))
+            sf = etree.SubElement(lnb, qn("a:solidFill")); etree.SubElement(sf, qn("a:srgbClr")).set("val", "E6E5E3")
+        else:
+            lnb.set("w", "0"); etree.SubElement(lnb, qn("a:noFill"))
+    # keep schema order in tcPr: lnL lnR lnT lnB ... fill
+    for tc in tr.findall(qn("a:tc")):
+        tcpr = tc.find(qn("a:tcPr"))
+        fills = tcpr.findall(qn("a:solidFill")) + tcpr.findall(qn("a:noFill"))
+        for f in fills:
+            tcpr.remove(f); tcpr.append(f)
+
+def _set_size(tc, size_px, margin_px):
+    for rpr in tc.iter(qn("a:rPr"), qn("a:endParaRPr")):
+        rpr.set("sz", str(int(round(size_px * 50))))
+    tcpr = tc.find(qn("a:tcPr"))
+    tcpr.set("marT", str(int(margin_px * PX))); tcpr.set("marB", str(int(margin_px * PX)))
+
+def fill_table(gf, data):
+    """data: [[header...], [row...], ...] or {"header": [...], "rows": [[...]], "total": true}.
+    Prefix a cell with [good] or [bad] to colour it teal or orange (for variances and status)."""
+    if isinstance(data, dict):
+        header, rows, total = data["header"], data["rows"], data.get("total", False)
+    else:
+        header, rows, total = data[0], data[1:], False
+    tbl = gf._element.find(".//" + qn("a:tbl"))
+    trs = tbl.findall(qn("a:tr"))
+    head_t, body_t = copy.deepcopy(trs[0]), copy.deepcopy(trs[1])
+    lib_total = trs[-1].find(".//" + qn("a:tcPr") + "/" + qn("a:solidFill")) is not None
+    total_t = copy.deepcopy(trs[-1]) if lib_total else None
+    for tr in trs:
+        tbl.remove(tr)
+    n = len(header)
+    grid = tbl.find(qn("a:tblGrid"))
+    cols = grid.findall(qn("a:gridCol"))
+    if len(cols) != n:
+        width = sum(int(c.get("w")) for c in cols)
+        for c in cols:
+            grid.remove(c)
+        first = int(width * max(0.22, min(0.4, 1.6 / (n + 0.6))))
+        rest = (width - first) // max(1, n - 1)
+        for i in range(n):
+            etree.SubElement(grid, qn("a:gridCol")).set("w", str(first if i == 0 else rest))
+    def fit(tr):
+        tcs = tr.findall(qn("a:tc"))
+        while len(tcs) < n:
+            c = copy.deepcopy(tcs[-1]); tcs[-1].addnext(c); tcs.append(c)
+        for c in tcs[n:]:
+            tr.remove(c)
+        return tr.findall(qn("a:tc"))
+    H = gf.height / PX
+    body_rows = len(rows)
+    row_h = (H - 60) / max(1, body_rows)
+    lib_size = 28
+    r0 = body_t.find(".//" + qn("a:rPr"))
+    if r0 is not None and r0.get("sz"):
+        lib_size = int(r0.get("sz")) / 50
+    size = min(lib_size, max(14, row_h * 0.42))
+    if n > 5:
+        size = min(size, max(14, lib_size - 2 * (n - 5)))
+    margin = max(4, min(18, (row_h - size * 1.25) / 2))
+    tr = copy.deepcopy(head_t); tbl.append(tr)
+    for tc, t in zip(fit(tr), header):
+        _cell_text(tc, str(t))
+        _set_size(tc, min(22, size), 10)
+    for i, row in enumerate(rows):
+        last = i == len(rows) - 1
+        is_total = total and last
+        tr = copy.deepcopy(total_t if (is_total and total_t is not None) else body_t)
+        tr.set("h", str(int(row_h * PX)))
+        tbl.append(tr)
+        for j, (tc, t) in enumerate(zip(fit(tr), [str(c) for c in row])):
+            colour, medium = None, None
+            if t.startswith("[good]"):
+                t, colour, medium = t[6:], TEAL, True
+            elif t.startswith("[bad]"):
+                t, colour, medium = t[5:], WARM_T, True
+            elif not is_total and j > 0:
+                colour, medium = "1B1A19", False
+            elif is_total:
+                colour = "0B0A08"
+            if is_total:
+                medium = True
+            _cell_text(tc, t, medium, colour, fill=BG if (is_total and total_t is None) else None)
+            _set_size(tc, size, margin)
+        nxt_total = total and i == len(rows) - 2
+        _bottom_line(tr, not last and not nxt_total)
+    if len(rows) > 14:
+        print(f"WARNING: table “{gf.name}” has {len(rows)} rows; split it over two slides if it looks cramped.")
+
+def _bridge(start, steps, end):
+    cats, base, up, down, tot, run = [start[0]], [0], [0], [0], [start[1]], start[1]
+    for label, v in steps:
+        cats.append(label); base.append(round(run + min(0, v), 9)); up.append(max(0, v)); down.append(max(0, -v)); tot.append(0)
+        run = round(run + v, 9)
+    cats.append(end); base.append(0); up.append(0); down.append(0); tot.append(run)
+    levels = [b + u + d for b, u, d in zip(base, up, down)][1:-1] + [start[1], run]
+    return cats, {"Base": base, "Increase": up, "Decrease": down, "Total": tot}, min(levels), max(levels)
+
+def _axis_floor(lo, hi):
+    import math
+    span = max(hi - lo, abs(hi) * 0.05, 1e-9)
+    step = 10 ** math.floor(math.log10(span))
+    f = math.floor((lo - span * 1.2) / step) * step
+    return max(0, f) if lo >= 0 else f
+
+def fill_chart(slide, gf, data):
+    """Bar, column and bridge charts: replace the data, keep the Hive styling."""
+    ch = gf.chart
+    fmt = data.get("number_format")
+    if "steps" in data:
+        cats, series, lo, hi = _bridge(data["start"], data["steps"], data.get("end", "Closing"))
+        cd = CategoryChartData(); cd.categories = cats
+        for k, v in series.items():
+            cd.add_series(k, v)
+        ch.replace_data(cd)
+        floor = _axis_floor(lo, hi)
+        ch.value_axis.minimum_scale = floor
+        plot = ch.plots[0]
+        if fmt:
+            for s, f in zip(list(plot.series)[1:], ['"+"' + fmt + ";;;", '"−"' + fmt + ";;;", fmt + ";;;"]):
+                s.data_labels.number_format = f; s.data_labels.number_format_is_linked = False
+        # A step too small to hold its label gets a dark label that can sit outside the bar.
+        for i, (_, v) in enumerate(data["steps"], start=1):
+            if v and abs(v) < (hi - floor) * 0.08:
+                ser = list(plot.series)[1 if v > 0 else 2]
+                dl = ser.points[i].data_label
+                dl.font.color.rgb = RGBColor.from_string("0B0A08"); dl.font.size = ser.data_labels.font.size
+                dl.position = XL_LABEL_POSITION.INSIDE_BASE
+                dLbl = dl._dLbl
+                if fmt is not None and dLbl is not None:
+                    nf = dLbl.get_or_add_numFmt() if hasattr(dLbl, "get_or_add_numFmt") else None
+                    if nf is not None:
+                        nf.set("formatCode", ('"+"' if v > 0 else '"−"') + fmt + ";;;"); nf.set("sourceLinked", "0")
+        note = next((sp for sp in slide.shapes if sp.name == "Axis note"), None)
+        if note is not None:
+            if floor:
+                set_text(note, data.get("axis_note", f"Axis starts at {floor:g} to show the movements"))
+            else:
+                note._element.getparent().remove(note._element)
+        return
+    n_lib = len(list(ch.plots[0].series))
+    cd = CategoryChartData(); cd.categories = data["categories"]
+    for k, v in data["series"].items():
+        cd.add_series(k, v)
+    ch.replace_data(cd)
+    for i, s in enumerate(ch.plots[0].series):
+        if i >= n_lib:  # new series copy the last one's look; give each its own colour from the palette
+            s.format.fill.solid(); s.format.fill.fore_color.rgb = RGBColor.from_string(PALETTE[i % len(PALETTE)])
+            s.data_labels.show_value = True
+            s.data_labels.font.size = ch.plots[0].series[0].data_labels.font.size
+        if fmt:
+            s.data_labels.number_format = fmt; s.data_labels.number_format_is_linked = False
+
+def leftover_examples(src, s, item, pos):
+    """Finance slides hold made-up example figures. Flag any that survive into the new deck."""
+    if "Finance" not in (src._element.cSld.get("name") or ""):
+        return []
+    sample = {shape_text(sp) for sp in src.shapes if shape_text(sp)} - {"Finance"}
+    out = [f"slide {pos}: “{t[:60]}” is unchanged from the library example. Replace it, unless it really is your own text or figure."
+           for t in (shape_text(sp) for sp in s.shapes) if t and t in sample]
+    filled = set(item.get("table", {})) | set(item.get("chart", {}))
+    out += [f"slide {pos}: “{sp.name}” still holds the library's example figures. Fill it with your data or delete it."
+            for sp in s.shapes if (getattr(sp, "has_table", False) or getattr(sp, "has_chart", False)) and sp.name not in filled]
+    return out
+
 
 def build(spec_path):
     spec = json.load(open(spec_path, encoding="utf-8"))
@@ -180,12 +441,31 @@ def build(spec_path):
                 problems.append(f"library slide {item['from']}: no image “{name}”")
             for sp in hit[:1]:
                 set_image(s, sp, os.path.join(base, path), base)
+        for name, data in item.get("table", {}).items():
+            hit = [sp for sp in s.shapes if sp.name == name and sp.has_table]
+            if not hit:
+                problems.append(f"library slide {item['from']}: no table “{name}”")
+            for sp in hit[:1]:
+                fill_table(sp, data)
+        for name, data in item.get("chart", {}).items():
+            hit = [sp for sp in s.shapes if sp.name == name and sp.has_chart]
+            if not hit:
+                problems.append(f"library slide {item['from']}: no chart “{name}”")
+            for sp in hit[:1]:
+                fill_chart(s, sp, data)
+        for text, tone in item.get("tone", {}).items():
+            hit = [sp for sp in s.shapes if sp.name == "Chip" and shape_text(sp) == text]
+            if not hit:
+                problems.append(f"library slide {item['from']}: no chip “{text}” for tone")
+            for sp in hit[:1]:
+                set_tone(sp, tone)
         for target in item.get("delete", []):
             for sp in list(s.shapes):
                 if sp.name == target or shape_text(sp) == target:
                     sp._element.getparent().remove(sp._element)
         if item.get("notes"):
             s.notes_slide.notes_text_frame.text = item["notes"]
+        problems += leftover_examples(lib[item["from"] - 1], s, item, len(prs.slides) - n_lib)
     lst = prs.slides._sldIdLst
     for sldId in list(lst)[:n_lib]:
         prs.part.drop_rel(sldId.rId)
@@ -275,6 +555,12 @@ def texts(n):
             print(f"  text  [{sp.name}] ({len(t)} chars): {t}")
         elif sp.shape_type == 13:
             print(f"  image [{sp.name}]")
+        elif sp.has_table:
+            rows = [[c.text for c in r.cells] for r in sp.table.rows]
+            print(f"  table [{sp.name}] {len(rows)} rows x {len(rows[0])} columns, header {rows[0]}")
+        elif sp.has_chart:
+            plot = sp.chart.plots[0]
+            print(f"  chart [{sp.name}] categories {list(plot.categories)}, series {[x.name for x in plot.series]}")
 
 if __name__ == "__main__":
     cmd, arg = sys.argv[1], sys.argv[2]

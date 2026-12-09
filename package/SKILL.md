@@ -9,7 +9,7 @@ You build Hive Streaming decks by reusing finished slides from `Hive slide libra
 
 ## Files in this package
 
-- `Hive slide library.pptx`: 35 finished slides (1–32 deck slides, 33 icons, 34 illustrations, 35 colours and components; 33–35 are reference only).
+- `Hive slide library.pptx`: 43 finished slides (1–32 deck slides, 33–40 finance slides with real tables and charts, 41 icons, 42 illustrations, 43 colours and components; 41–43 are reference only).
 - `library-index.md`: every slide, what it is for, and every text and image you can swap, with its length. Read it before choosing slides.
 - `hive_slides.py`: `build` a deck from a JSON spec, `check` it, `render` previews, list a slide's `texts`.
 - `fonts/`: Geist Regular and Medium (SIL Open Font License), used for measuring line breaks.
@@ -39,12 +39,27 @@ If the files arrived as a zip, unzip it first and work inside that folder.
    - `image` swaps a picture by shape name. The image is cropped to fit, never stretched. Use the seller's own images or files from `icons/` and `illustrations/`.
    - `delete` removes a single element by name or exact text. Use it rarely.
    - `notes` sets speaker notes. Put sources and talking points there.
+   - `table` fills a real table on slides 35 and 39 by its name: `{"Table · Budget vs actual": {"header": ["MSEK", "Actual", "Budget"], "rows": [["Net sales", "121.4", "125.0"]], "total": true}}`. Any number of rows and columns; `total` styles the last row as a total. Prefix a cell with `[good]` or `[bad]` to colour it teal or orange (variances, status). Up to about 12 rows fit; split longer tables over two slides.
+   - `chart` fills a real chart by its name. Column and bar charts (slides 36, 37, 38): `{"Chart · ARR vs goal": {"categories": ["Q1", "Q2"], "series": {"Actual": [12.1, 12.2], "Goal": [12.3, 12.6]}, "number_format": "0.0"}}`. Up to about four series. Bridge (slide 34): `{"Chart · ARR bridge": {"start": ["Opening cash", 48], "steps": [["Operating result", 9], ["Capex", -7]], "end": "Closing cash", "number_format": "0"}}`; increases, decreases and the axis are worked out for you.
+   - `tone` recolours a delta chip on slides 33, 38 and 40 by its text after your swaps: `{"+2% vs budget": "good"}` (teal), `"bad"` (orange) or `"neutral"` (grey).
+   - `python hive_slides.py texts 35` lists the tables and charts on a slide with their names.
 
    Run: `python hive_slides.py build spec.json`
 
 5. **Check and fix.** `build` runs `check` on the result. Every fault must go: shorten the text, split the point over two slides, or pick another library slide, then build again. Repeat until it says `0 faults. Ready.`
 6. **Look at it** if you can: `python hive_slides.py render "<deck>.pptx"` makes PNG previews where LibreOffice is installed. Look at every slide for text that collides, empty placeholders or leftover library wording.
 7. **Deliver** the .pptx file, with a short list of what is on each slide and anything the seller must check (numbers, customer names, sources).
+
+## Numbers, tables and charts
+
+Finance material (board packs, budget follow-ups, KPI reports, forecasts) is decision material. Keep it whole:
+
+- **Every table in the source becomes a table** on slide 35 (line items with columns) or 39 (risks, blockers, actions with owner and status). Never reduce a table to one big number, and never move it to the speaker notes. Keep its rows, columns, units and signs; shorten labels if you must.
+- **Every chart in the source becomes a chart:** a bridge or waterfall on 34, values against a goal or budget per period on 36, a comparison per category on 37, shares on 38. Use the source's values, not a summary.
+- Use the big-number slides (33 KPIs, 40 scenarios, 2, 7, 16) for the headline, in addition to the table or chart, not instead of it.
+- State the unit and period in the paragraph under the title (for example "MSEK, January to November") and the source in the notes.
+- Fill a table or chart with exactly the figures in the source. If the source has more than about 12 rows, split the table over two slides with the same title plus "(1 of 2)".
+- Slides 33 to 40 hold made-up example figures. `build` warns about every example text, table or chart you left unchanged. Replace each one with the source's own, or delete it. Never ship an example figure.
 
 ## Brand rules (never break)
 
