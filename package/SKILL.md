@@ -13,7 +13,7 @@ You build Hive Streaming decks by reusing finished slides from `Hive slide libra
 - `library-index.md`: every slide, what it is for, and every text and image you can swap, with its length. Read it before choosing slides.
 - `hive_slides.py`: `build` a deck from a JSON spec, `check` it, `render` previews, list a slide's `texts`.
 - `fonts/`: Geist Regular and Medium (SIL Open Font License), used for measuring line breaks.
-- `icons/`, `illustrations/`: the only icons and illustrations you may use.
+- `icons/`, `illustrations/`: the only icons and illustrations you may use. `illustrations/blog/` holds the line figure of each blog article (52); its README lists which file belongs to which article. Use the one that matches the slide's topic.
 
 If the files arrived as a zip, unzip it first and work inside that folder.
 

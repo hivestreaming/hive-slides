@@ -42,7 +42,7 @@ def header(S, text1, title, body=None):
 def chip(S, x, y, w, text, tone, size=20):
     """A rounded label with its text inside one shape, so hive_slides.py can swap the text and the tone."""
     fill, col = TONES[tone]
-    S.chips.append((x, y, w, 36, fill, col, size, text))
+    S.chips.append((x, y, w, 40 if size > 20 else 36, fill, col, size, text))
 
 
 def card(S, b, fill="FFFFFF", stroke=LINE, name="Card"):
@@ -278,19 +278,20 @@ def add_bars(slide, b, name, chart_type, cats, series, colours, num_fmt, label_c
 
 # ---------- the slides ----------
 def kpi_slide(S, text1):
-    top = header(S, text1, "Retention and cash are on plan, growth is behind",
-                 "Six numbers that show the state of the business, each measured against plan.")
-    kpis = [("ARR", "$12.4M", "−5% vs goal", "bad"), ("Net new ARR, year to date", "$1.1M", "−12% vs plan", "bad"),
-            ("Net revenue retention", "101%", "+1 pt vs plan", "good"), ("Gross churn, annualised", "7.8%", "+1.1 pts vs plan", "bad"),
-            ("Pipeline coverage, next quarter", "2.6x", "Target 3.0x", "bad"), ("Cash at bank", "$8.2M", "+6% vs plan", "good")]
-    cw, gap = (1680 - 64) / 3, 32
-    ch = (900 - top - gap) / 2
+    # Three cards at most, with room around every number (Stoffe: "luftigt, med bra spacing").
+    top = header(S, text1, "ARR is behind goal, retention and cash are on plan",
+                 "Three numbers that show the state of the business, each against plan.")
+    kpis = [("ARR", "$12.4M", "−5% vs goal", "bad"), ("Net revenue retention", "101%", "+1 pt vs plan", "good"),
+            ("Cash at bank", "$8.2M", "+6% vs plan", "good")]
+    gap, pad = 48, 64
+    cw = (1680 - 2 * gap) / 3
+    y, ch = top + 40, 480
     for i, (lab, num, delta, tone) in enumerate(kpis):
-        x, y = 120 + (i % 3) * (cw + gap), top + (i // 3) * (ch + gap)
+        x = 120 + i * (cw + gap)
         card(S, (x, y, cw, ch), name="KPI card")
-        text1(S, x + 44, y + 40, cw - 88, 34, lab, "M", 26, GREY5, 33.8, name="KPI label")
-        text1(S, x + 44, y + ch - 44 - 36 - 20 - 96, cw - 88, 96, num, "M", 104, TEAL, 95.7, -4.16, name="KPI number")
-        chip(S, x + 44, y + ch - 44 - 36, 250, delta, tone)
+        text1(S, x + pad, y + pad, cw - 2 * pad, 36, lab, "M", 28, GREY5, 36.4, name="KPI label")
+        text1(S, x + pad, y + ch - pad - 40 - 40 - 120, cw - 2 * pad, 120, num, "M", 120, TEAL, 120, -4.8, name="KPI number")
+        chip(S, x + pad, y + ch - pad - 40, 260, delta, tone, size=22)
 
 
 def bridge_slide(S, text1):
@@ -397,7 +398,7 @@ def scenario_slide(S, text1):
 
 
 SLIDES = [
-    (33, "Finance · KPI overview", kpi_slide, "Six KPI cards, each with a number and a delta against plan or goal. Swap the tone of a delta chip with `tone`."),
+    (33, "Finance · KPI overview", kpi_slide, "Three KPI cards, each with a number and a delta against plan or goal. For six KPIs use the slide twice; never squeeze more cards in. Swap the tone of a delta chip with `tone`."),
     (34, "Finance · ARR bridge", bridge_slide, "Waterfall from opening to closing value (ARR, revenue, cash). Real chart: fill it with `chart` and a `bridge`."),
     (35, "Finance · Budget vs actual", budget_slide, "A real table of up to about 12 rows: P&L, budget vs actual, any line items with columns. Fill it with `table`."),
     (36, "Finance · ARR vs goal", goal_slide, "Two big numbers and a real column chart of actual against goal per period. Fill it with `chart`."),

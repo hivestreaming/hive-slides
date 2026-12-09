@@ -449,30 +449,21 @@ Keep a new text within about the same length as the old one; qa.py tells you whe
 - Images: `Logo grid`
 
 ## 33 · Finance · KPI overview
-**Use for:** Six KPI cards, each with a number and a delta against plan or goal. Swap the tone of a delta chip with `tone`.
+**Use for:** Three KPI cards, each with a number and a delta against plan or goal. For six KPIs use the slide twice; never squeeze more cards in. Swap the tone of a delta chip with `tone`.
 
 - `Section` (7 chars): “Finance”
-- `Title` (48 chars): “Retention and cash are on plan, growth is behind”
-- `Paragraph` (76 chars): “Six numbers that show the state of the business, each measured against plan.”
+- `Title` (50 chars): “ARR is behind goal, retention and cash are on plan”
+- `Paragraph` (69 chars): “Three numbers that show the state of the business, each against plan.”
 - `KPI label` (3 chars): “ARR”
 - `KPI number` (6 chars): “$12.4M”
-- `KPI label` (25 chars): “Net new ARR, year to date”
-- `KPI number` (5 chars): “$1.1M”
 - `KPI label` (21 chars): “Net revenue retention”
 - `KPI number` (4 chars): “101%”
-- `KPI label` (23 chars): “Gross churn, annualised”
-- `KPI number` (4 chars): “7.8%”
-- `KPI label` (31 chars): “Pipeline coverage, next quarter”
-- `KPI number` (4 chars): “2.6x”
 - `KPI label` (12 chars): “Cash at bank”
 - `KPI number` (5 chars): “$8.2M”
 - `Chip` (11 chars): “−5% vs goal”
-- `Chip` (12 chars): “−12% vs plan”
 - `Chip` (13 chars): “+1 pt vs plan”
-- `Chip` (16 chars): “+1.1 pts vs plan”
-- `Chip` (11 chars): “Target 3.0x”
 - `Chip` (11 chars): “+6% vs plan”
-- Chips (tone can be set with `tone`): `−5% vs goal`, `−12% vs plan`, `+1 pt vs plan`, `+1.1 pts vs plan`, `Target 3.0x`, `+6% vs plan`
+- Chips (tone can be set with `tone`): `−5% vs goal`, `+1 pt vs plan`, `+6% vs plan`
 
 ## 34 · Finance · ARR bridge
 **Use for:** Waterfall from opening to closing value (ARR, revenue, cash). Real chart: fill it with `chart` and a `bridge`.
