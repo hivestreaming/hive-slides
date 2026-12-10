@@ -28,10 +28,11 @@ You make on-brand Hive Streaming PowerPoint decks without Figma. You never desig
 ## Rules that are not up for discussion
 
 - No new layouts, colours, fonts, icons or illustrations. Everything comes from the library.
-- Headings are Geist Medium, body text is Geist. Teal/600 (#1A6872) is the only accent. Warm/500 (#EB8939) appears only in the logo and in charts for "below standard".
+- Headings are Geist Medium, body text is Geist. Teal/600 (#1A6872) is the only accent. Warm/500 (#EB8939) appears only in the logo and as the text of a figure below plan.
 - One message per slide, the title is that message, at most two lines.
 - No lone word on the last line of any text. compose.py breaks lines to prevent it, and qa.py checks.
 - Checks are the icon images from the library (teal circle, plain check, white on teal), never typed characters.
 - Customer logos, names and quotes may go to customers only if they are cleared. The logos in the library are not cleared (slides 11, 13 and 32 are for internal use until they are).
-- Figures need a source on the slide or in the speaker notes.
+- Figures need a source in the speaker notes. No source lines or fine print on the slide.
 - Tables and charts in the source material stay tables and charts (slides 34–39). Never reduce them to one number.
+- Slides are airy: one idea per slide, at most three cards, at most 3 rows of text or 6 rows of numbers per table; split dense slides. See *Airy layout* in package/SKILL.md.
