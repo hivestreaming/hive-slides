@@ -53,7 +53,11 @@ def clr(c):
         return f'<a:srgbClr val="{c}"><a:alpha val="{int(a)*1000}"/></a:srgbClr>'
     return f'<a:srgbClr val="{c}"/>'
 
+# Corners a little softer than Figma's (Stoffe, 9 Dec 2026: "aningen för mycket border radius").
+RADIUS = {28: 20, 20: 14, 16: 10, 12: 8}
+
 def geom(rad, w, h, ellipse=False):
+    rad = RADIUS.get(round(rad), rad)
     if ellipse:
         return '<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom>'
     if rad <= 0:
@@ -318,7 +322,7 @@ def components_slide():
     x0 = 1100
     S.rect((x0, 450, 340, 200), fill="FFFFFF", stroke="E6E5E3", sw=1.5, rad=28, name="Card")
     text1(S, x0 + 32, 482, 276, 38, "Card", "M", 32, "0B0A08", 37.8, -0.64, name="Card title")
-    text1(S, x0 + 32, 530, 276, 68, "White, 1.5 px Grey/200 border, radius 28.", "R", 24, "6D6C6B", 33.6, name="Card text")
+    text1(S, x0 + 32, 530, 276, 68, "White, 1.5 px Grey/200 border, radius 20.", "R", 24, "6D6C6B", 33.6, name="Card text")
     S.rect((x0 + 364, 450, 336, 200), fill="262524", rad=28, name="Dark card bg")
     S.rect((x0 + 364, 450, 336, 200), fill="FFFFFF@5", stroke="FFFFFF@12", sw=1.5, rad=28, name="Card on dark")
     text1(S, x0 + 396, 482, 280, 38, "Card on dark", "M", 32, "FAF9F8", 37.8, -0.64, name="Card title")

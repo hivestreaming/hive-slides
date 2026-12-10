@@ -255,7 +255,7 @@ def set_bridge_axis(ch, start, steps):
     return ch.value_axis.minimum_scale
 
 
-def add_bars(slide, b, name, chart_type, cats, series, colours, num_fmt, label_colours=None, gap=80, overlap=None, legend=True, label_pos=None):
+def add_bars(slide, b, name, chart_type, cats, series, colours, num_fmt, label_colours=None, gap=80, overlap=None, legend=True, label_pos=None, axis_min=None):
     cd = CategoryChartData(); cd.categories = cats
     for k, v in series.items():
         cd.add_series(k, v)
@@ -273,41 +273,45 @@ def add_bars(slide, b, name, chart_type, cats, series, colours, num_fmt, label_c
         col = colours[i % len(colours)]
         _sppr_fill(s._element, col)
         labels(s, num_fmt, (label_colours or [INK] * 9)[i % 9], 24, pos=label_pos)
+    if axis_min is not None:
+        ch.value_axis.minimum_scale = axis_min
     return gf
 
 
 # ---------- the slides ----------
 def kpi_slide(S, text1):
     # Three cards at most, with room around every number (Stoffe: "luftigt, med bra spacing").
+    # The card hugs its content: label, then the delta chip above the number, then the number.
     top = header(S, text1, "ARR is behind goal, retention and cash are on plan",
                  "Three numbers that show the state of the business, each against plan.")
     kpis = [("ARR", "$12.4M", "−5% vs goal", "bad"), ("Net revenue retention", "101%", "+1 pt vs plan", "good"),
             ("Cash at bank", "$8.2M", "+6% vs plan", "good")]
     gap, pad = 48, 64
     cw = (1680 - 2 * gap) / 3
-    y, ch = top + 40, 480
+    y = top + 64
+    ch = pad + 36 + 96 + 40 + 28 + 120 + pad
     for i, (lab, num, delta, tone) in enumerate(kpis):
         x = 120 + i * (cw + gap)
         card(S, (x, y, cw, ch), name="KPI card")
         text1(S, x + pad, y + pad, cw - 2 * pad, 36, lab, "M", 28, GREY5, 36.4, name="KPI label")
-        text1(S, x + pad, y + ch - pad - 40 - 40 - 120, cw - 2 * pad, 120, num, "M", 120, TEAL, 120, -4.8, name="KPI number")
-        chip(S, x + pad, y + ch - pad - 40, 260, delta, tone, size=22)
+        chip(S, x + pad, y + ch - pad - 120 - 28 - 40, 260, delta, tone, size=22)
+        text1(S, x + pad, y + ch - pad - 120, cw - 2 * pad, 120, num, "M", 120, TEAL, 120, -4.8, name="KPI number")
 
 
 def bridge_slide(S, text1):
     top = header(S, text1, "ARR grew $0.4M as new business outpaced churn",
-                 "Movement in annual recurring revenue from 1 January to 31 December, USD millions.")
-    S.native.append(("bridge", (120, top + 30, 1680, 900 - top - 30), "Chart · ARR bridge",
+                 "Movement in ARR from 1 January to 31 December, USD millions. Axis starts at $10M.")
+    S.native.append(("bridge", (120, top + 40, 1680, 900 - top - 60), "Chart · ARR bridge",
                      dict(start=("Opening ARR", 12.0), steps=[("New logos", 0.9), ("Expansion", 0.6), ("Contraction", -0.3), ("Churn", -0.8)],
                           end_label="Closing ARR")))
-    text1(S, 120, top - 4, 600, 24, "Axis starts at $10M to show the movements", "R", 18, GREY4, 23.4, name="Axis note")
 
 
 def budget_slide(S, text1):
     top = header(S, text1, "Lower costs protect EBITDA as revenue falls short",
                  "Profit and loss, year to date, USD thousands. A positive variance is favourable.")
-    card(S, (120, top, 1680, 900 - top), name="Table card")
-    S.native.append(("table", (160, top + 12, 1600, 900 - top - 40), "Table · Budget vs actual", dict(
+    # The card hugs the rows, so the white space sits below the table (6 rows of numbers at most).
+    card(S, (120, top + 40, 1680, 60 + 6 * 72 + 48), name="Table card")
+    S.native.append(("table", (160, top + 52, 1600, 60 + 6 * 72), "Table · Budget vs actual", dict(
         header_row=["", "Actual", "Budget", "Variance", "Variance %"],
         rows=[["Revenue", "11,850", "12,300", "[bad]−450", "[bad]−3.7%"],
               ["Gross margin", "9,720", "10,080", "[bad]−360", "[bad]−3.6%"],
@@ -319,17 +323,19 @@ def budget_slide(S, text1):
 
 
 def goal_slide(S, text1):
-    top = header(S, text1, "ARR is tracking at 95% of the full-year goal")
-    y = 330
-    for num, lab in (("95%", "of the full-year ARR goal of $13.0M, with Q4 as forecast"),
-                     ("$0.6M", "gap to goal, mostly from new logos that slipped to next year")):
-        text1(S, 120, y, 560, 118, num, "M", 128, TEAL, 117.8, -5.12, name="Stat number")
-        text1(S, 120, y + 134, 520, 80, lab, "M", 31, INK, 40.3, -0.31, name="Stat label")
-        y += 300
-    S.native.append(("bars", (800, top, 1000, 900 - top), "Chart · ARR vs goal", dict(
-        chart_type=XL_CHART_TYPE.COLUMN_CLUSTERED, cats=["Q1", "Q2", "Q3", "Q4 (forecast)"],
-        series={"Actual ARR": [12.1, 12.2, 12.3, 12.4], "Goal": [12.3, 12.6, 12.8, 13.0]},
-        colours=[TEAL, BAR], label_colours=[TEAL, GREY5], num_fmt='"$"0.0"M"', gap=60, overlap=-10)))
+    # One big number, bottom-aligned with the chart's baseline; one series, values above the bars.
+    # The goal sits in the title and the text, not as bars, so the bars can fill the height.
+    top = header(S, text1, "ARR is tracking at 95% of the full-year goal",
+                 "Quarter-end ARR, USD millions. Q4 is forecast. Axis starts at $11.6M.")
+    base = 900 - 56
+    text1(S, 120, base - 120 - 24 - 120, 560, 118, "95%", "M", 128, TEAL, 117.8, -5.12, name="Stat number")
+    text1(S, 120, base - 120, 520, 120, "of the $13.0M full-year goal. The $0.6M gap is mostly new logos that slipped to next year.",
+          "M", 31, INK, 40.3, -0.31, name="Stat label")
+    S.native.append(("bars", (800, top + 40, 1000, 900 - top - 40), "Chart · ARR vs goal", dict(
+        chart_type=XL_CHART_TYPE.COLUMN_CLUSTERED, cats=["Q1", "Q2", "Q3", "Q4 forecast"],
+        series={"ARR": [12.1, 12.2, 12.3, 12.4]},
+        colours=[TEAL], label_colours=[INK], num_fmt='"$"0.0"M"', gap=60, legend=False,
+        label_pos=XL_LABEL_POSITION.OUTSIDE_END, axis_min=11.6)))
 
 
 def pipeline_slide(S, text1):
@@ -349,16 +355,18 @@ def mix_slide(S, text1):
         chart_type=XL_CHART_TYPE.BAR_STACKED_100, cats=["Last year", "This year"],
         series={"Core platform": [0.62, 0.55], "Analytics": [0.26, 0.27], "New products": [0.12, 0.18]},
         colours=[BAR, GREY4, TEAL], label_colours=[INK, "FFFFFF", "FFFFFF"], num_fmt="0%", gap=40, overlap=100)))
-    y = top + 290
+    # Cards keep their frame (an airy slide is not a bare one); the delta chip sits right of the amount.
+    y = top + 250 + 96
     cw = (1680 - 64) / 3
+    ch = 232
     for i, (nm, v, d, tone) in enumerate((("Core platform", "$6.8M", "−$0.6M vs last year", "bad"),
                                           ("Analytics", "$3.4M", "+$0.2M vs last year", "good"),
                                           ("New products", "$2.2M", "+$0.8M vs last year", "good"))):
         x = 120 + i * (cw + 32)
-        card(S, (x, y, cw, 900 - y), name="Product card")
-        text1(S, x + 44, y + 40, cw - 88, 34, nm, "M", 26, GREY5, 33.8, name="Product name")
-        text1(S, x + 44, y + 900 - y - 44 - 36 - 16 - 60, cw - 88, 60, v, "M", 64, TEAL if i == 2 else INK, 58.9, -1.92, name="Product ARR")
-        chip(S, x + 44, y + 900 - y - 44 - 36, 300, d, tone)
+        card(S, (x, y, cw, ch), name="Product card")
+        text1(S, x + 48, y + 48, cw - 96, 34, nm, "M", 26, GREY5, 33.8, name="Product name")
+        text1(S, x + 48, y + ch - 48 - 60, 220, 60, v, "M", 64, TEAL if i == 2 else INK, 58.9, -1.92, name="Product ARR")
+        chip(S, x + 48 + 220 + 16, y + ch - 48 - 48, 230, d, tone)
 
 
 def blockers_slide(S, text1):
@@ -370,9 +378,9 @@ def blockers_slide(S, text1):
               ["Slow security reviews", "$0.3M", "Sales", "[bad]At risk", "Share a standard security pack before review"],
               ["New product pricing open", "$0.1M", "Product", "[good]On track", "Approve price list at the next leadership meeting"]],
         widths=[400, 190, 210, 190, 610], aligns=["l", "l", "l", "l", "l"], total=False, size=26)))
-    S.rect((120, top + 552, 1100, 52), fill="FFFCF3", stroke="F1D489", sw=1, rad=12, name="Decision note")
-    text1(S, 140, top + 566, 1060, 26, "Decision needed: approve the standard security pack before reviews start",
-          "M", 22, "853614", 28.6, name="Decision text")
+    # Notes have no coloured background (one accent per slide).
+    text1(S, 120, top + 576, 1300, 30, "Decision needed: approve the standard security pack before reviews start",
+          "M", 24, INK, 31.2, name="Decision text")
 
 
 def scenario_slide(S, text1):
@@ -400,11 +408,11 @@ def scenario_slide(S, text1):
 SLIDES = [
     (33, "Finance · KPI overview", kpi_slide, "Three KPI cards, each with a number and a delta against plan or goal. For six KPIs use the slide twice; never squeeze more cards in. Swap the tone of a delta chip with `tone`."),
     (34, "Finance · ARR bridge", bridge_slide, "Waterfall from opening to closing value (ARR, revenue, cash). Real chart: fill it with `chart` and a `bridge`."),
-    (35, "Finance · Budget vs actual", budget_slide, "A real table of up to about 12 rows: P&L, budget vs actual, any line items with columns. Fill it with `table`."),
-    (36, "Finance · ARR vs goal", goal_slide, "Two big numbers and a real column chart of actual against goal per period. Fill it with `chart`."),
+    (35, "Finance · Budget vs actual", budget_slide, "A real table of up to 6 rows of numbers: P&L, budget vs actual, any line items with columns. Split longer tables over several slides. Fill it with `table`."),
+    (36, "Finance · ARR vs goal", goal_slide, "One big number bottom-aligned with a real column chart of one value per period; the goal goes in the title and text. Fill it with `chart`; set the axis start so the bars show the difference."),
     (37, "Finance · Pipeline vs goal", pipeline_slide, "A real bar chart comparing two values per category (pipeline vs goal, actual vs budget per team). Fill it with `chart`."),
     (38, "Finance · Revenue mix", mix_slide, "A real 100% stacked bar chart of shares over two periods, with three cards below. Fill it with `chart`."),
-    (39, "Finance · Execution blockers", blockers_slide, "A real table for risks, blockers or actions with owner and status, and a decision note. Fill it with `table`."),
+    (39, "Finance · Execution blockers", blockers_slide, "A real table for risks, blockers or actions with owner and status (3 rows at most), and a decision line. Fill it with `table`."),
     (40, "Finance · Forecast scenarios", scenario_slide, "Three scenario cards (downside, base, upside) with a number and three assumptions each."),
 ]
 

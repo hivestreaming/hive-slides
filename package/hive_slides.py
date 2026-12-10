@@ -15,7 +15,7 @@ Spec:
    {"from": 12, "text": {"90%": "94%"}, "delete": ["Customer descriptor"]},
    {"from": 17, "image": {"Photo · camera crew filming executive": "my-photo.jpg"}},
    {"from": 35, "table": {"Table · Budget vs actual": [["", "Actual", "Budget"], ["Revenue", "11,850", "12,300"]]}},
-   {"from": 36, "chart": {"Chart · ARR vs goal": {"categories": ["Q1", "Q2"], "series": {"Actual": [1, 2], "Goal": [2, 2]}}}},
+   {"from": 36, "chart": {"Chart · ARR vs goal": {"categories": ["Q1", "Q2"], "series": {"ARR": [1, 2]}, "axis_min": 0.5}}},
    {"from": 34, "chart": {"Chart · ARR bridge": {"start": ["Opening ARR", 12.0], "steps": [["New logos", 0.9]], "end": "Closing ARR"}}},
    {"from": 33, "tone": {"+3% vs plan": "good"}}
  ]}
@@ -407,6 +407,10 @@ def fill_chart(slide, gf, data):
             s.data_labels.font.size = ch.plots[0].series[0].data_labels.font.size
         if fmt:
             s.data_labels.number_format = fmt; s.data_labels.number_format_is_linked = False
+    if "axis_min" in data:  # start the axis higher so small differences show; say so in the paragraph
+        ch.value_axis.minimum_scale = data["axis_min"]
+    elif ch.value_axis.minimum_scale is not None:
+        ch.value_axis.minimum_scale = None
 
 def leftover_examples(src, s, item, pos):
     """Finance slides hold made-up example figures. Flag any that survive into the new deck."""
